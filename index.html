@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pass the Parcel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%23c4372b' rx='4' width='32' height='32'/%3E%3Cpath fill='%23f6ead7' d='M15 2h2v28h-2zM2 15h28v2H2z'/%3E%3C/svg%3E">
+</head>
+<body>
+  <main class="stage is-idle" id="stage">
+    <p class="eyebrow">Parlour game</p>
+    <h1>Pass the parcel</h1>
+
+    <div class="spotlight">
+      <div class="halo" aria-hidden="true"></div>
+      <div class="parcel" aria-hidden="true">
+        <div class="bow"><span></span><span></span><i></i></div>
+        <div class="lid"></div>
+        <div class="box">
+          <i class="ribbon-v"></i>
+          <i class="ribbon-h"></i>
+        </div>
+      </div>
+    </div>
+
+    <p class="status" id="status" aria-live="polite">Add a song, then press play.</p>
+    <p class="detail" id="detail">The tune keeps its place. It just stops at a random moment.</p>
+    <p class="clock" id="clock">0:00</p>
+
+    <button type="button" class="play" id="play" disabled>Play</button>
+
+    <section class="panel" aria-labelledby="timing-heading">
+      <h2 id="timing-heading">How long it plays</h2>
+      <p class="hint">Each time the music starts, it runs for a length inside this range, then waits.</p>
+      <div class="fields">
+        <label>
+          Minimum seconds
+          <input id="min" type="number" inputmode="numeric" min="1" max="3600" step="1" value="3">
+        </label>
+        <label>
+          Maximum seconds
+          <input id="max" type="number" inputmode="numeric" min="1" max="3600" step="1" value="15">
+        </label>
+      </div>
+      <p class="error" id="range-error" hidden></p>
+    </section>
+
+    <section class="panel" aria-labelledby="music-heading">
+      <h2 id="music-heading">Music</h2>
+      <p class="hint" id="music-label">Looking for a song…</p>
+      <label class="file">
+        Choose a file
+        <input id="file" type="file" accept="audio/*">
+      </label>
+      <p class="hint">On the hosted site, put the song next to this page and name it <strong>music.mp3</strong>. The same name also works for ogg, wav, and m4a.</p>
+      <button type="button" class="textish" id="stop">Stop and rewind</button>
+    </section>
+
+    <section class="panel" aria-labelledby="hook-heading">
+      <h2 id="hook-heading">Webhook</h2>
+      <p class="hint">This address starts the music again for another random stretch. POST anything to it. The page is already listening.</p>
+      <p class="hook-line">
+        <span class="dot" id="hook-dot"></span>
+        <span id="hook-state">Connecting…</span>
+      </p>
+      <p class="endpoint" id="hook-url"></p>
+      <pre class="curl" id="curl"></pre>
+      <div class="row">
+        <button type="button" class="secondary" id="copy">Copy address</button>
+        <button type="button" class="secondary" id="test-hook">Send a test</button>
+      </div>
+      <p class="hint" id="hook-note"></p>
+      <label class="topic">
+        Topic
+        <input id="topic" type="text" spellcheck="false" autocomplete="off" maxlength="64">
+      </label>
+      <p class="error" id="topic-error" hidden></p>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
