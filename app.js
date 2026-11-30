@@ -55,6 +55,8 @@ let notice = "";
 let trackName = "";
 let musicSearch = "searching";
 let chosenByUser = false;
+let deal = [];
+let dealKey = "";
 
 el.min.value = params.get("min") || saved.min || "3";
 el.max.value = params.get("max") || saved.max || "15";
@@ -219,7 +221,7 @@ async function beginPlaying() {
     await audio.play();
     unlocked = true;
     pending = false;
-    const seconds = range.min + Math.random() * (range.max - range.min);
+    const seconds = nextBurstSeconds(range.min, range.max);
     timer = window.setTimeout(pauseForPass, seconds * 1000);
   } catch {
     audio.pause();
@@ -307,6 +309,33 @@ async function copyEndpoint() {
   window.setTimeout(() => {
     el.copy.textContent = "Copy address";
   }, 1500);
+}
+
+function randomUnit() {
+  const values = new Uint32Array(1);
+  crypto.getRandomValues(values);
+  return values[0] / 4294967296;
+}
+
+function nextBurstSeconds(min, max) {
+  if (!(max > min)) return min;
+  const key = `${min}:${max}`;
+  if (dealKey !== key) {
+    dealKey = key;
+    deal = [];
+  }
+  if (deal.length === 0) {
+    deal = [0, 1, 2, 3];
+    for (let index = deal.length - 1; index > 0; index -= 1) {
+      const swapIndex = Math.floor(randomUnit() * (index + 1));
+      const hold = deal[index];
+      deal[index] = deal[swapIndex];
+      deal[swapIndex] = hold;
+    }
+  }
+  const slice = deal.pop();
+  const width = (max - min) / 4;
+  return min + (slice + randomUnit()) * width;
 }
 
 function burstPhrase(range) {
