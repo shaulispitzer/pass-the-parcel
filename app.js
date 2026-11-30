@@ -22,6 +22,7 @@ const el = {
   status: document.querySelector("#status"),
   detail: document.querySelector("#detail"),
   clock: document.querySelector("#clock"),
+  timeToggle: document.querySelector("#time-toggle"),
   play: document.querySelector("#play"),
   min: document.querySelector("#min"),
   max: document.querySelector("#max"),
@@ -57,6 +58,10 @@ let musicSearch = "searching";
 let chosenByUser = false;
 let deal = [];
 let dealKey = "";
+let showTime = saved.showTime === true;
+let burstSeconds = 0;
+let burstStartedAt = 0;
+let clockTicker = 0;
 
 el.min.value = params.get("min") || saved.min || "3";
 el.max.value = params.get("max") || saved.max || "15";
@@ -73,8 +78,10 @@ el.topic.addEventListener("input", onTopicInput);
 el.file.addEventListener("change", onFile);
 el.copy.addEventListener("click", copyEndpoint);
 el.test.addEventListener("click", sendTest);
-audio.addEventListener("timeupdate", () => {
-  el.clock.textContent = formatTime(audio.currentTime);
+el.timeToggle.addEventListener("click", () => {
+  showTime = !showTime;
+  persist();
+  syncClock();
 });
 
 render();
@@ -97,6 +104,7 @@ function persist() {
       min: el.min.value,
       max: el.max.value,
       topic: currentTopic() || previous.topic || "",
+      showTime,
     }),
   );
 }
@@ -199,7 +207,8 @@ function stopAndRewind() {
   audio.currentTime = 0;
   state = "idle";
   pending = false;
-  el.clock.textContent = formatTime(0);
+  burstSeconds = 0;
+  burstStartedAt = 0;
   render();
 }
 
@@ -222,6 +231,8 @@ async function beginPlaying() {
     unlocked = true;
     pending = false;
     const seconds = nextBurstSeconds(range.min, range.max);
+    burstSeconds = seconds;
+    burstStartedAt = performance.now();
     timer = window.setTimeout(pauseForPass, seconds * 1000);
   } catch {
     audio.pause();
@@ -343,11 +354,38 @@ function burstPhrase(range) {
   return `a random ${range.min}–${range.max} seconds`;
 }
 
-function formatTime(seconds) {
-  const whole = Math.max(0, Math.floor(seconds));
-  const minutes = Math.floor(whole / 60);
-  const remain = whole % 60;
-  return `${minutes}:${String(remain).padStart(2, "0")}`;
+function formatSeconds(seconds) {
+  return `${Math.max(0, seconds).toFixed(1)}s`;
+}
+
+function stopClockTicker() {
+  if (clockTicker) clearInterval(clockTicker);
+  clockTicker = 0;
+}
+
+function paintClock() {
+  if (state === "playing" && burstStartedAt) {
+    const elapsed = Math.min(burstSeconds, (performance.now() - burstStartedAt) / 1000);
+    el.clock.textContent = `${formatSeconds(elapsed)} of ${formatSeconds(burstSeconds)}`;
+    return;
+  }
+  if ((state === "paused" || state === "idle") && burstSeconds) {
+    el.clock.textContent = `Played for ${formatSeconds(burstSeconds)}`;
+    return;
+  }
+  el.clock.textContent = "0.0s";
+}
+
+function syncClock() {
+  el.clock.hidden = !showTime;
+  el.timeToggle.textContent = showTime ? "Hide time" : "Show time";
+  el.timeToggle.setAttribute("aria-pressed", showTime ? "true" : "false");
+  if (!showTime || state !== "playing") stopClockTicker();
+  if (!showTime) return;
+  paintClock();
+  if (state === "playing" && !clockTicker) {
+    clockTicker = window.setInterval(paintClock, 100);
+  }
 }
 
 function render() {
@@ -417,4 +455,6 @@ function render() {
   if (state === "playing") document.title = "Playing · Pass the Parcel";
   else if (state === "paused") document.title = "Pass it on · Pass the Parcel";
   else document.title = "Pass the Parcel";
+
+  syncClock();
 }

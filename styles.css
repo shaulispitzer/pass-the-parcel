@@ -72,6 +72,7 @@ h1 {
   border-radius: 50%;
   background: radial-gradient(circle, rgba(231, 177, 67, 0.42), transparent 68%);
   opacity: 0.35;
+  pointer-events: none;
   transition: opacity 0.3s ease;
 }
 
@@ -173,8 +174,23 @@ h1 {
 
 .clock {
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+  color: var(--paper);
 }
+
+.time-toggle {
+  display: block;
+  margin: 10px auto 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gold);
+  font: 600 0.92rem Outfit, "Segoe UI", sans-serif;
+  cursor: pointer;
+}
+
+.time-toggle:hover { color: #f0c56a; }
 
 .play {
   display: block;
