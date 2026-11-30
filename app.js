@@ -56,8 +56,6 @@ let notice = "";
 let trackName = "";
 let musicSearch = "searching";
 let chosenByUser = false;
-let deal = [];
-let dealKey = "";
 let showTime = saved.showTime === true;
 let burstSeconds = 0;
 let burstStartedAt = 0;
@@ -330,23 +328,7 @@ function randomUnit() {
 
 function nextBurstSeconds(min, max) {
   if (!(max > min)) return min;
-  const key = `${min}:${max}`;
-  if (dealKey !== key) {
-    dealKey = key;
-    deal = [];
-  }
-  if (deal.length === 0) {
-    deal = [0, 1, 2, 3];
-    for (let index = deal.length - 1; index > 0; index -= 1) {
-      const swapIndex = Math.floor(randomUnit() * (index + 1));
-      const hold = deal[index];
-      deal[index] = deal[swapIndex];
-      deal[swapIndex] = hold;
-    }
-  }
-  const slice = deal.pop();
-  const width = (max - min) / 4;
-  return min + (slice + randomUnit()) * width;
+  return min + randomUnit() * (max - min);
 }
 
 function burstPhrase(range) {
